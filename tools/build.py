@@ -65,7 +65,7 @@ h = rep(h, '''  const user=await window.claude?.use?.('user');
   const art=await window.claude?.use?.('artifact');
   if(!art)return;''',
 '''  if(!/[?&]admin\\b/.test(location.search))return;
-  const REPO='roycrel-cyber/fernando-envios';
+  const REPO='fernandoenvios/fernando-envios';
   const art={publish:async st=>{
     let tok='';try{tok=localStorage.getItem('fe-token')||''}catch(e){}
     const nt=$('oK').value.trim();if(nt){tok=nt;try{localStorage.setItem('fe-token',tok)}catch(e){}}
