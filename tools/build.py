@@ -43,7 +43,8 @@ h += '''
 (async()=>{
   let d=null;
   try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
-  if(!d){try{d=JSON.parse(localStorage.getItem('fe-data')||'null')}catch(e){}}
+  const okd=x=>x&&typeof x==='object'&&x.tasa>0;if(!okd(d))d=null;
+  if(!d){try{d=JSON.parse(localStorage.getItem('fe-data')||'null')}catch(e){}if(!okd(d))d=null}
   if(!d){document.getElementById('app').innerHTML='<p style="font:16px sans-serif;padding:24px">Sin conexión. Revisa tu internet y vuelve a abrir.</p>';return}
   try{localStorage.setItem('fe-data',JSON.stringify(d))}catch(e){}
   document.getElementById('st').textContent=JSON.stringify(d);
@@ -80,6 +81,7 @@ h = rep(h, '''  const user=await window.claude?.use?.('user');
     try{localStorage.setItem('fe-data',body)}catch(e){}
     toast('¡Guardado! Tus clientes lo ven en 1 o 2 minutos');$('oS').disabled=false;
   }};''')
+h = rep(h, 'try{await art.publish(docFor(st))}', 'try{await art.publish(st)}')
 h = rep(h, '<div style="margin-top:12px"><button class="btn" type="submit" id="oS">Guardar y publicar</button></div>',
         '<label for="oK">Clave de GitHub (solo la primera vez en este celular)</label><input id="oK" type="password" autocomplete="off" placeholder="github_pat_…">'
         '<div style="margin-top:12px"><button class="btn" type="submit" id="oS">Guardar y publicar</button></div>')
