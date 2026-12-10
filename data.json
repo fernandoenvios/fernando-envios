@@ -1,9 +1,9 @@
 {
- "tasa": 11.4,
+ "tasa": 15,
  "fix": 0,
  "pct": 0,
  "wa": "56949807928",
- "ts": 1796855254226,
+ "ts": 1796860799037,
  "banco": {
   "nombre": "BancoEstado",
   "tipo": "Cuenta Corriente",
