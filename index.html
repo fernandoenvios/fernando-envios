@@ -229,18 +229,9 @@ $('app').innerHTML=`
       </div>
     </div>
   </section>
-  <section class="sec" style="padding-top:0" ${cross?'':'hidden'}>
-    <h3 class="disp">Dólar de hoy</h3>
-    <p class="small" style="margin:0 0 12px">${qrBs?'Si pagas en bolivianos con QR se usa el cambio oficial. Si pagas en pesos, el del cartel amarillo.':'Solo como referencia. Tu envío usa el cambio del cartel amarillo.'}</p>
-    <div class="usd">
-      <div class="uc" style="--c:#d52b1e"><div class="t">${FCL} Dólar en Chile</div><div class="v disp">$${esc(Number(u.clpObs||0).toLocaleString('es-CL',{minimumFractionDigits:2}))}</div><div class="d">Oficial, Banco Central de Chile · ${esc(fmtDay(u.clpFecha))}</div></div>
-      <div class="uc" style="--c:#007934"><div class="t">${FBO} Dólar en Bolivia</div><div class="v disp">Bs ${esc(bs(u.bobOf||0))}</div><div class="d">Oficial, Banco Central de Bolivia · ${esc(fmtDay(u.bobFecha))}</div></div>
-      <div class="uc" style="--c:#ffd21f"><div class="t">$1.000 en Bs según el dólar oficial</div><div class="v disp">${esc(tc(cross))}</div><div class="d">Cartel amarillo de hoy: ${esc(tc(S.tasa))}</div></div>
-    </div>
-  </section>
   <form class="owner" id="owner" hidden>
     <h3 class="disp" style="font-size:22px">Solo para ti, Fernando</h3>
-    <p class="small" style="margin:0">Tus clientes no ven este cuadro. Al guardar, la app se actualiza para todos en 1 o 2 minutos.</p>
+    <p class="small" style="margin:0 0 6px;font-weight:700">${cross?`Dólar oficial hoy: $1.000 = ${esc(tc(cross))} Bs (Chile $${esc(Number(u.clpObs).toLocaleString('es-CL'))} · Bolivia Bs ${esc(bs(u.bobOf))}). Solo tú lo ves.`:''}</p><p class="small" style="margin:0">Tus clientes no ven este cuadro. Al guardar, la app se actualiza para todos en 1 o 2 minutos.</p>
     <div class="reg">
       <div><label for="oT">Tipo de cambio (Bs por $1.000)</label><input id="oT" inputmode="decimal" value="${esc(S.tasa)}"></div>
       <div><label for="oF">Comisión fija (CLP)</label><input id="oF" inputmode="numeric" value="${esc(S.fix||'')}" placeholder="0"></div>
@@ -285,7 +276,7 @@ function render(){
   if(last==='bs'&&document.activeElement!==$('pay'))$('pay').value=ok?Math.round(c.g).toLocaleString('es-CL'):'';
   $('dep').textContent=clp(c.g);$('gets').textContent=bs(c.out)+' Bs';
   const inBs=pm==='qr'&&qrBs;
-  if(inBs){$('dep').textContent='Bs '+bs(qBs(c.g));$('payK').textContent='Pagas en bolivianos';$('offi').hidden=!ok;$('offi').textContent='Por tu giro de '+clp(c.g)+', al cambio oficial ($1.000 = '+tc(cross)+' Bs)'}
+  if(inBs){$('dep').textContent='Bs '+bs(qBs(c.g));$('payK').textContent='Pagas en bolivianos';$('offi').hidden=!ok;$('offi').textContent='Equivale a tu giro de '+clp(c.g)}
   else{$('payK').textContent=hasBank&&pm==='bank'?'Transfiere en pesos':'Monto a pagar';$('offi').hidden=true}
   $('getsRow').hidden=inBs;
   if($('howAmt'))$('howAmt').textContent=inBs?'Bs '+bs(qBs(c.g)):clp(c.g);
