@@ -112,6 +112,10 @@ h3{font-size:clamp(22px,3vw,28px);margin:0 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
 @media(max-width:760px){.steps,.final .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.flags,.sub{display:none}.board{padding:8px 12px 10px}.board .per{font-size:12px}}
+.ref{display:flex;align-items:center;gap:12px;background:#fff7d1;border:2px solid var(--yel,#ffd21f);border-radius:14px;padding:12px 14px;margin:14px 0;color:#0b1f4d}
+.refk{font-size:14px;line-height:1.35}
+.refv{font-size:30px;letter-spacing:1px;margin-top:2px}
+.ref>div{flex:1;min-width:0}
 .vou{margin-bottom:12px}
 .vbtn{display:flex;align-items:center;gap:12px;border:2px dashed var(--navy);background:var(--soft);border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink);font-size:16px;line-height:1.3}
 .vbtn small{font-size:13px;color:var(--mut,#5b6478)}
@@ -160,6 +164,8 @@ const FBO='<svg class="mf" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" 
 const qBs=c=>Math.round((c.out||0)*100)/100;
 const bsPlain=n=>String(Math.floor((+n||0)+1e-9));
 let last='clp',sent=false,vFile=null;
+/* Código único por giro: el cliente lo escribe en la glosa/referencia de su pago. */
+const REF=(()=>{let r='';try{r=sessionStorage.getItem('fe-ref')||''}catch(e){}if(!/^FE-\d{4}$/.test(r)){r='FE-'+String(1000+Math.floor(Math.random()*9000));try{sessionStorage.setItem('fe-ref',r)}catch(e){}}return r})();
 const WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 
 $('app').innerHTML=`
@@ -197,6 +203,7 @@ $('app').innerHTML=`
         <div class="mini" id="offi" hidden></div>
         <div class="wait" id="wait">👆 Primero escribe cuánto envías</div>
         <div id="payBox" hidden>
+        <div class="ref"><div><div class="refk">Escribe este código en la <b>glosa</b>, <b>referencia</b> o <b>descripción</b> de tu pago:</div><div class="refv disp">${REF}</div></div><button class="cp" type="button" id="cpRef">Copiar</button></div>
         ${hasQr?`<div id="qrPane"><div class="qr"><img src="${esc(S.qr)}" alt="Código QR para pagar a Fernando Envíos"><div class="qrl">${S.qrApp?esc(S.qrApp):'Escanéalo con la app de tu banco'}</div></div>
         <div class="btns"><button class="wb solid" type="button" id="dlQr" hidden>Guardar QR</button><button class="wb" type="button" id="cpAmt">Copiar monto</button></div>
         <ol class="how">
@@ -272,7 +279,7 @@ const fix=S.fix||0,pct=(S.pct||0)/100;
 const fromPesos=g=>{const fee=g>0?fix+g*pct:0;return Math.floor(Math.max(0,g-fee)*S.tasa/1000+1e-9)};
 const toPesos=b=>b>0?Math.ceil((b*1000/S.tasa+fix)/(1-pct)):0;
 function q(){if(last==='clp'){const g=pesos($('pay').value);return{g,out:fromPesos(g)}}const out=Math.floor(bols($('get').value)+1e-9);return{g:toPesos(out),out}}
-function msg(c){const inBs=pm==='qr'&&qrBs;return ['Hola Fernando Envíos ✋ Ya pagué este envío ✅',inBs?'Pagué: Bs '+bs(qBs(c))+' con QR (cambio '+tc(S.tasa)+')':'Pagué: '+clp(c.g)+(pm==='qr'?' con QR':' por transferencia'),'Valor del giro: '+clp(c.g),'Deben llegar: '+bs(c.out)+' Bs','Cambio: '+tc(S.tasa),
+function msg(c){const inBs=pm==='qr'&&qrBs;return ['Hola Fernando Envíos ✋ Ya pagué este envío ✅','Código: '+REF,inBs?'Pagué: Bs '+bs(qBs(c))+' con QR (cambio '+tc(S.tasa)+')':'Pagué: '+clp(c.g)+(pm==='qr'?' con QR':' por transferencia'),'Valor del giro: '+clp(c.g),'Deben llegar: '+bs(c.out)+' Bs','Cambio: '+tc(S.tasa),
   $('bn').value.trim()?'Recibe: '+$('bn').value.trim():null,$('bk').value.trim()?'Banco/cuenta: '+$('bk').value.trim():null,'','Te adjunto la foto del pago ⬇️'].filter(x=>x!==null).join('\n')}
 function render(){
   const c=q(),ok=c.g>0;
@@ -300,7 +307,8 @@ $('get').addEventListener('blur',()=>{const b=bols($('get').value);if(last==='bs
 $('quick').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){last='clp';$('pay').value=(+b.dataset.v).toLocaleString('es-CL');render()}});
 $('next').onclick=()=>{if(!(q().g>0)){toast('Escribe primero cuánto envías');$('pay').focus();return}$('s2').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};
 document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const r=bankRows[+b.dataset.cp];copy(r[1],r[0]+' copiado')});
-if($('allcp'))$('allcp').onclick=()=>{const c=q();copy(bankRows.map(r=>r[0]+': '+r[1]).join('\n')+(c.g>0?'\nMonto: '+clp(c.g):''),'Datos copiados. Pégalos en tu banco')};
+$('cpRef').onclick=()=>copy(REF,'Código copiado: '+REF);
+if($('allcp'))$('allcp').onclick=()=>{const c=q();copy(bankRows.map(r=>r[0]+': '+r[1]).join('\n')+(c.g>0?'\nMonto: '+clp(c.g):'')+'\nReferencia: '+REF,'Datos copiados. Pégalos en tu banco')};
 if($('cpAmt'))$('cpAmt').onclick=()=>{const c=q();if(qrBs)copy(bsPlain(qBs(c)),'Monto copiado: Bs '+bs(qBs(c)));else copy(String(Math.round(c.g)),'Monto copiado: '+clp(c.g))};
 function setPm(m){pm=m;$('pmQr').setAttribute('aria-pressed',m==='qr');$('pmBank').setAttribute('aria-pressed',m==='bank');render()}
 if(both){$('pmQr').onclick=()=>setPm('qr');$('pmBank').onclick=()=>setPm('bank')}
