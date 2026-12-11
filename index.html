@@ -140,7 +140,9 @@ const pesos=s=>{const d=String(s??'').replace(/\D/g,'');return d?parseInt(d,10):
 const bols=s=>{s=String(s??'').replace(/[^\d.,]/g,'');if(!s)return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(s))return parseInt(s.replace(/[.,]/g,''),10);const i=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));if(i<0)return parseFloat(s);const n=parseFloat(s.slice(0,i).replace(/[.,]/g,'')+'.'+s.slice(i+1).replace(/[.,]/g,''));return isFinite(n)?n:0};
 const num=s=>{s=String(s??'').trim().replace(/\s|\$/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isFinite(n)?n:0};
 const clp=n=>'$'+Math.round(n).toLocaleString('es-CL');
-const bs=n=>(Math.round(n*100)/100).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
+/* Bolivianos siempre enteros (sin decimales): lo que llega se redondea hacia abajo y los pesos hacia arriba. */
+const bs=n=>Math.floor((+n||0)+1e-9).toLocaleString('es-BO');
+const bs2=n=>(Math.round(n*100)/100).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
 const tc=n=>Number(n).toFixed(2);
 const pad=n=>String(n).padStart(2,'0');
 const fmtDay=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:''};
@@ -156,7 +158,7 @@ const qrBs=hasQr&&S.qrMon!=='clp',both=hasQr&&hasBank;let pm=hasBank?'bank':'qr'
 const FCL='<svg class="mf" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="3" fill="#fff"/><rect y="3" width="9" height="3" fill="#d52b1e"/><rect width="3" height="3" fill="#0039a6"/><circle cx="1.5" cy="1.5" r=".6" fill="#fff"/></svg>';
 const FBO='<svg class="mf" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#d52b1e"/><rect y="2" width="9" height="2" fill="#f9e300"/><rect y="4" width="9" height="2" fill="#007934"/></svg>';
 const qBs=c=>Math.round((c.out||0)*100)/100;
-const bsPlain=n=>(Math.round(n*100)/100).toFixed(2);
+const bsPlain=n=>String(Math.floor((+n||0)+1e-9));
 let last='clp',sent=false,vFile=null;
 const WA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
 
@@ -181,7 +183,7 @@ $('app').innerHTML=`
         <h2 class="disp"><span class="n">1</span>¿Cuánto envías?</h2>
         <div class="box"><label for="pay">Tú pagas</label><div class="row"><input id="pay" inputmode="numeric" placeholder="0" autocomplete="off"><span class="cur">pesos</span></div></div>
         <div class="link" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M9 4v18m0 0-4-4m4 4 4-4M19 24V6m0 0-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cambio ${esc(tc(S.tasa))} Bs por cada $1.000</div>
-        <div class="box get"><label for="get">Llega a Bolivia</label><div class="row"><input id="get" inputmode="decimal" placeholder="0" autocomplete="off"><span class="cur">Bs</span></div></div>
+        <div class="box get"><label for="get">Llega a Bolivia</label><div class="row"><input id="get" inputmode="numeric" placeholder="0" autocomplete="off"><span class="cur">Bs</span></div></div>
         <p class="hint">Escribe en la casilla que quieras: la otra se calcula sola.</p>
         <div class="quick" id="quick">${[10000,20000,50000,100000,200000,500000,1000000,2500000,5000000].map(v=>`<button type="button" data-v="${v}">${esc(clp(v))}</button>`).join('')}</div>
         <button type="button" class="next" id="next">Siguiente: pagar ↓</button>
@@ -233,7 +235,7 @@ $('app').innerHTML=`
   </section>
   <form class="owner" id="owner" hidden>
     <h3 class="disp" style="font-size:22px">Solo para ti, Fernando</h3>
-    <p class="small" style="margin:0 0 6px;font-weight:700">${cross?`Dólar oficial hoy: $1.000 = ${esc(tc(cross))} Bs (Chile $${esc(Number(u.clpObs).toLocaleString('es-CL'))} · Bolivia Bs ${esc(bs(u.bobOf))}). Solo tú lo ves.`:''}</p><p class="small" style="margin:0">Tus clientes no ven este cuadro. Al guardar, la app se actualiza para todos en 1 o 2 minutos.</p>
+    <p class="small" style="margin:0 0 6px;font-weight:700">${cross?`Dólar oficial hoy: $1.000 = ${esc(tc(cross))} Bs (Chile $${esc(Number(u.clpObs).toLocaleString('es-CL'))} · Bolivia Bs ${esc(bs2(u.bobOf))}). Solo tú lo ves.`:''}</p><p class="small" style="margin:0">Tus clientes no ven este cuadro. Al guardar, la app se actualiza para todos en 1 o 2 minutos.</p>
     <div class="reg">
       <div><label for="oT">Tipo de cambio (Bs por $1.000)</label><input id="oT" inputmode="decimal" value="${esc(S.tasa)}"></div>
       <div><label for="oF">Comisión fija (CLP)</label><input id="oF" inputmode="numeric" value="${esc(S.fix||'')}" placeholder="0"></div>
@@ -267,9 +269,9 @@ $('app').innerHTML=`
 
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const fix=S.fix||0,pct=(S.pct||0)/100;
-const fromPesos=g=>{const fee=g>0?fix+g*pct:0;return Math.max(0,g-fee)*S.tasa/1000};
+const fromPesos=g=>{const fee=g>0?fix+g*pct:0;return Math.floor(Math.max(0,g-fee)*S.tasa/1000+1e-9)};
 const toPesos=b=>b>0?Math.ceil((b*1000/S.tasa+fix)/(1-pct)):0;
-function q(){if(last==='clp'){const g=pesos($('pay').value);return{g,out:fromPesos(g)}}const out=bols($('get').value);return{g:toPesos(out),out}}
+function q(){if(last==='clp'){const g=pesos($('pay').value);return{g,out:fromPesos(g)}}const out=Math.floor(bols($('get').value)+1e-9);return{g:toPesos(out),out}}
 function msg(c){const inBs=pm==='qr'&&qrBs;return ['Hola Fernando Envíos ✋ Ya pagué este envío ✅',inBs?'Pagué: Bs '+bs(qBs(c))+' con QR (cambio '+tc(S.tasa)+')':'Pagué: '+clp(c.g)+(pm==='qr'?' con QR':' por transferencia'),'Valor del giro: '+clp(c.g),'Deben llegar: '+bs(c.out)+' Bs','Cambio: '+tc(S.tasa),
   $('bn').value.trim()?'Recibe: '+$('bn').value.trim():null,$('bk').value.trim()?'Banco/cuenta: '+$('bk').value.trim():null,'','Te adjunto la foto del pago ⬇️'].filter(x=>x!==null).join('\n')}
 function render(){
