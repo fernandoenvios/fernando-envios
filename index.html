@@ -370,5 +370,24 @@ function docFor(st){
   const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.appendChild(s);
 })();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Si Fernando cambia la tasa o sus datos mientras la app está abierta, se recarga sola
+   (o avisa, si el cliente ya empezó a llenar su giro). */
+(()=>{let shown=false;
+  const cur=()=>{try{return JSON.parse(document.getElementById('st').textContent)}catch(e){return null}};
+  async function check(){
+    if(document.hidden||shown)return;const c=cur();if(!c)return;
+    let d=null;try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){return}
+    if(!d||!(d.tasa>0))return;
+    const k=x=>JSON.stringify([x.tasa,x.fix,x.pct,x.wa,x.ts,x.banco,x.qrApp,x.qrMon,(x.qr||'').length]);
+    if(k(d)===k(c))return;
+    const busy=['pay','get','bn','bk'].some(id=>(document.getElementById(id)||{}).value)||(document.getElementById('vf')||{}).files?.length;
+    if(!busy){location.reload();return}
+    shown=true;const b=document.createElement('button');b.type='button';
+    b.textContent='🔄 Cambió el tipo de cambio. Toca aquí para actualizar';
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99;background:#ffd21f;color:#0b1f4d;border:0;border-radius:14px;padding:14px;font:800 16px Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)';
+    b.onclick=()=>location.reload();document.body.appendChild(b)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  setInterval(check,60000);
+})();;
 </script>
 </body></html>
